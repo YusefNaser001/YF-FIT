@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YF FIT — Productos y Accesorios de Gimnasio</title>
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --card: #18181c;
+      --accent: #00e676;
+      --text: #f5f5f7;
+      --muted: #9e9ea7;
+      --border: #2a2a32;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(13, 13, 15, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: 1px; }
+    .logo span { color: var(--accent); }
+    .cart-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero {
+      text-align: center;
+      padding: 3rem 1.5rem 2rem;
+    }
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); max-width: 520px; margin: 0 auto; }
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 1rem 2rem;
+    }
+    .filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+    .product {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tag { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .product h3 { margin: 0.35rem 0; font-size: 1.1rem; }
+    .product p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .product-footer { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-weight: 800; font-size: 1.1rem; }
+    .add-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .add-btn:hover { background: var(--accent); color: #000; }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: flex-end;
+      z-index: 20;
+    }
+    .modal-bg.open { display: flex; }
+    .drawer {
+      background: var(--card);
+      width: 100%;
+      max-width: 360px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .close-btn { background: none; border: none; color: var(--text); font-size: 1.4rem; cursor: pointer; }
+    .cart-items { flex: 1; overflow-y: auto; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .remove-btn { background: none; border: none; color: #ff5252; cursor: pointer; font-size: 0.85rem; }
+    .total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 1rem 0; }
+    .checkout-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.75rem;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">YF <span>FIT</span></div>
+    <button class="cart-btn" id="openCart">Carrito (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <h1>Equipa tu entrenamiento con YF FIT</h1>
+    <p>Productos y accesorios de gimnasio diseñados para rendimiento, durabilidad y estilo.</p>
+  </section>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-cat="Todos">Todos</button>
+    <button class="filter-btn" data-cat="Accesorios">Accesorios</button>
+    <button class="filter-btn" data-cat="Fuerza">Fuerza</button>
+    <button class="filter-btn" data-cat="Hidratación">Hidratación</button>
+  </div>
+
+  <main class="grid" id="catalog"></main>
+
+  <div class="modal-bg" id="cartModal">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2>Tu carrito</h2>
+        <button class="close-btn" id="closeCart">×</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="total"><span>Total:</span><span id="cartTotal">$0.00</span></div>
+      <button class="checkout-btn" id="checkoutBtn">Finalizar pedido</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Straps de Levantamiento Pro", cat: "Accesorios", price: 14.99, desc: "Algodón reforzado con almohadilla de neopreno." },
+      { id: 2, name: "Cinturón de Fuerza Leather", cat: "Fuerza", price: 39.99, desc: "Soporte lumbar firme para sentadillas y peso muerto." },
+      { id: 3, name: "Botella Térmica YF FIT 1L", cat: "Hidratación", price: 24.50, desc: "Acero inoxidable doble pared, mantiene el frío 24h." },
+      { id: 4, name: "Bandas de Resistencia (Set x3)", cat: "Accesorios", price: 18.00, desc: "Tela antideslizante en tres niveles de intensidad." },
+      { id: 5, name: "Muñequeras de Compresión", cat: "Fuerza", price: 16.50, desc: "Estabilidad superior para press y empuje." },
+      { id: 6, name: "Shaker Mezclador 700ml", cat: "Hidratación", price: 11.99, desc: "Libre de BPA con rejilla mezcladora y cierre hermético." }
+    ];
+
+    let cart = [];
+    let activeCat = "Todos";
+
+    const catalogEl = document.getElementById("catalog");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const cartModal = document.getElementById("cartModal");
+
+    function renderCatalog() {
+      const filtered = activeCat === "Todos" ? products : products.filter(p => p.cat === activeCat);
+      catalogEl.innerHTML = filtered.map(p => `
+        <article class="product">
+          <div>
+            <div class="tag">${p.cat}</div>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">$${p.price.toFixed(2)}</span>
+            <button class="add-btn" onclick="addToCart(${p.id})">Agregar</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      if (product) {
+        cart.push(product);
+        renderCart();
+      }
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      cartCountEl.textContent = cart.length;
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = "<p style='color:var(--muted)'>Tu carrito está vacío.</p>";
+        cartTotalEl.textContent = "$0.00";
+        return;
+      }
+      cartItemsEl.innerHTML = cart.map((item, i) => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong><br>
+            <small style="color:var(--muted)">$${item.price.toFixed(2)}</small>
+          </div>
+          <button class="remove-btn" onclick="removeFromCart(${i})">Quitar</button>
+        </div>
+      `).join("");
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      cartTotalEl.textContent = "$" + total.toFixed(2);
+    }
+
+    document.getElementById("filters").addEventListener("click", e => {
+      if (!e.target.classList.contains("filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+      e.target.classList.add("active");
+      activeCat = e.target.dataset.cat;
+      renderCatalog();
+    });
+
+    document.getElementById("openCart").addEventListener("click", () => cartModal.classList.add("open"));
+    document.getElementById("closeCart").addEventListener("click", () => cartModal.classList.remove("open"));
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (cart.length === 0) return;
+      alert("Pedido recibido en YF FIT. Total: " + cartTotalEl.textContent);
+      cart = [];
+      renderCart();
+      cartModal.classList.remove("open");
+    });
+
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>
